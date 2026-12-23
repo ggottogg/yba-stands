@@ -124,6 +124,7 @@ body{
   display:flex;align-items:center;justify-content:center;
   font-family:var(--font-head);font-weight:600;font-size:1.1rem;color:#fff;
 }
+.avatar.avatar-img{object-fit:cover;border:1px solid var(--border)}
 .card-title{min-width:0;flex:1}
 .nick{font-weight:700;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-sub{font-size:.78rem;color:var(--muted)}

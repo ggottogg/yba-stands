@@ -35,6 +35,21 @@
     return h;
   }
 
+  /* ===== Аватарки аккаунтов: ник -> файл картинки =====
+     Если для ника нет своей картинки, показываем градиент с первой буквой. */
+  const AVATARS = {
+    'ryba6665': 'assets/avatars/ryba6665.png'
+  };
+
+  function avatarHtml(acc) {
+    const src = AVATARS[String(acc.nick).trim().toLowerCase()];
+    if (src) {
+      return `<img class="avatar avatar-img" src="${src}" alt="Аватар ${esc(acc.nick)}" loading="lazy">`;
+    }
+    const h = hue(acc.nick);
+    return `<div class="avatar" style="background:linear-gradient(135deg,hsl(${h},62%,52%),hsl(${(h + 45) % 360},62%,38%))">${esc((acc.nick[0] || '?').toUpperCase())}</div>`;
+  }
+
   function setStatus(msg, cls) {
     statusEl.textContent = msg || '';
     statusEl.className = 'status' + (cls ? ' ' + cls : '');
@@ -58,14 +73,13 @@
 
   function cardHtml(acc) {
     const real = acc.stands.filter(s => !s.none);
-    const h = hue(acc.nick);
     const shown = acc.stands.slice(0, 6);
     const more = acc.stands.length - shown.length;
     const sub = !acc.stands.length ? 'нет записей'
       : !real.length ? 'нет станда' : `${real.length} ${fStand(real.length)}`;
     return `<div class="card">
       <div class="card-head">
-        <div class="avatar" style="background:linear-gradient(135deg,hsl(${h},62%,52%),hsl(${(h + 45) % 360},62%,38%))">${esc((acc.nick[0] || '?').toUpperCase())}</div>
+        ${avatarHtml(acc)}
         <div class="card-title">
           <div class="nick">${esc(acc.nick)}</div>
           <div class="card-sub">${sub}</div>
