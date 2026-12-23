@@ -4,6 +4,8 @@
 
 Данные ведёт владелец в [публичной Google-таблице](https://docs.google.com/spreadsheets/d/1gTA8LKV_sUz1gP-Ps04_oqbV5v8foUJc-C-q6D1uxvU/export?format=csv&gid=0) — сайт подгружает их вживую, бэкенд не нужен.
 
+**Сайт опубликован:** [ggottogg.github.io/yba-stands](https://ggottogg.github.io/yba-stands/)
+
 ## Формат таблицы
 
 | Колонка A | Колонка B | Колонка C |
