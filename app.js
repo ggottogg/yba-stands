@@ -1,4 +1,4 @@
-/* YBA Стенды — рендер и интерактив: вкладки, поиск, модалка, обновление данных. */
+/* YBA Станды — рендер и интерактив: вкладки, поиск, модалка, обновление данных. */
 (function () {
   'use strict';
 
@@ -18,7 +18,7 @@
   const esc = s => String(s).replace(/[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* Русская множественная форма: 1 станд / 2 стэнда / 5 стэндов */
+  /* Русская множественная форма: 1 станд / 2 станда / 5 стандов */
   function plural(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
@@ -26,8 +26,8 @@
     return many;
   }
   const fAcc = n => plural(n, 'аккаунт', 'аккаунта', 'аккаунтов');
-  const fStand = n => plural(n, 'стенд', 'стэнда', 'стэндов');
-  const fUniq = n => plural(n, 'уникальный станд', 'уникальных стэнда', 'уникальных стэндов');
+  const fStand = n => plural(n, 'станд', 'станда', 'стандов');
+  const fUniq = n => plural(n, 'уникальный станд', 'уникальных станда', 'уникальных стандов');
 
   function hue(str) {
     let h = 0;
@@ -51,7 +51,7 @@
 
   /* ===== Карточка аккаунта ===== */
   function standChip(s) {
-    if (s.none) return '<span class="stand none">Нет стэнда</span>';
+    if (s.none) return '<span class="stand none">Нет станда</span>';
     return `<span class="stand"><span class="name">${esc(s.name)}</span>` +
       (s.abbr ? `<span class="abbr">${esc(s.abbr)}</span>` : '') + '</span>';
   }
@@ -62,7 +62,7 @@
     const shown = acc.stands.slice(0, 6);
     const more = acc.stands.length - shown.length;
     const sub = !acc.stands.length ? 'нет записей'
-      : !real.length ? 'нет стэнда' : `${real.length} ${fStand(real.length)}`;
+      : !real.length ? 'нет станда' : `${real.length} ${fStand(real.length)}`;
     return `<div class="card">
       <div class="card-head">
         <div class="avatar" style="background:linear-gradient(135deg,hsl(${h},62%,52%),hsl(${(h + 45) % 360},62%,38%))">${esc((acc.nick[0] || '?').toUpperCase())}</div>
@@ -94,7 +94,7 @@
     main.querySelectorAll('.card').forEach((el, i) =>
       el.addEventListener('click', () => openAccount(list[i])));
   }
-  /* ===== Вкладка «Стенды» ===== */
+  /* ===== Вкладка «Станды» ===== */
   function standEntries() {
     return [...standIndex.values()].map(e => ({
       name: e.name, abbr: e.abbr, owners: [...new Set(e.owners)]
@@ -109,7 +109,7 @@
       e.owners.some(o => o.toLowerCase().includes(query)));
     list.sort((a, b) => b.owners.length - a.owners.length || a.name.localeCompare(b.name, 'ru'));
     if (!list.length) {
-      main.innerHTML = `<div class="empty">${query ? 'Ничего не найдено' : 'В таблице пока нет стэндов'}</div>`;
+      main.innerHTML = `<div class="empty">${query ? 'Ничего не найдено' : 'В таблице пока нет стандов'}</div>`;
       return;
     }
     main.innerHTML = `<div class="stands-grid">${list.map(e =>
@@ -135,13 +135,13 @@
   function openAccount(acc) {
     const real = acc.stands.filter(s => !s.none);
     const rows = acc.stands.map(s => s.none
-      ? '<div class="modal-stand"><span class="m-none">Нет стэнда</span></div>'
+      ? '<div class="modal-stand"><span class="m-none">Нет станда</span></div>'
       : `<div class="modal-stand"><span class="m-name">${esc(s.name)}</span>${s.abbr ? `<span class="m-abbr">${esc(s.abbr)}</span>` : ''}</div>`).join('');
     openModal(
       `<div class="modal-title">${esc(acc.nick)}</div>
        <div class="modal-sub">${acc.stands.length ? `${real.length} ${fStand(real.length)}` : 'нет записей'}</div>
        ${acc.note ? `<div class="note" style="margin-bottom:14px">${esc(acc.note)}</div>` : ''}
-       <div class="modal-list">${rows || '<div class="modal-sub">Стенды не указаны</div>'}</div>`);
+       <div class="modal-list">${rows || '<div class="modal-sub">Станды не указаны</div>'}</div>`);
   }
 
   function openStand(e) {

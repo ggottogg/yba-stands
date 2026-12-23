@@ -1,7 +1,7 @@
-/* YBA Стенды — загрузка и парсинг данных из публичной Google-таблицы.
+/* YBA Станды — загрузка и парсинг данных из публичной Google-таблицы.
    Формат: колонка A — ник аккаунта (только в первой строке группы),
    колонка B — станд/скин, колонка C — заметка. Пустая строка = разделитель групп.
-   None/NONE (без учёта регистра) = «нет стэнда».Stand может стоять и в строке с ником. */
+   None/NONE (без учёта регистра) = «нет станда». Станд может стоять и в строке с ником. */
 window.YBA = (function () {
   'use strict';
 
@@ -38,35 +38,88 @@ window.YBA = (function () {
     return m ? { name: m[1].trim(), abbr: m[2].trim() } : { name: s, abbr: '' };
   }
 
+  /* ===== Соответствия: аббревиатура/скин -> станд =====
+     Ключ — запись, как она стоит в колонке B (регистр не важен).
+     Если в колонке стоит только аббревиатура (STW, MIH, TWOH…), показываем
+     полное название станда, а аббревиатуру оставляем в скобках.
+     Скины (Orasmith, Golden Frieza и т.п.) сюда не входят: у них аббревиатура
+     станда уже указана в скобках. */
+  const STAND_ALIASES = {
+    'stw': 'Shadow The World',
+    'mih': 'Made in Heaven',
+    'tw': 'The World',
+    'twau': 'The World: Ultimate',
+    'twoh': 'The World Over Heaven',
+    'sp': 'Star Platinum',
+    'sc': 'Silver Chariot',
+    'scr': 'Silver Chariot Requiem',
+    'hp': 'Hermit Purple',
+    'cd': 'Crazy Diamond',
+    'ge': 'Gold Experience',
+    'ger': 'Gold Experience Requiem',
+    'sf': 'Sticky Fingers',
+    'ph': 'Purple Haze',
+    'mr': "Magician's Red",
+    'hg': 'Hierophant Green',
+    'kc': 'King Crimson',
+    'kcr': 'King Crimson Requiem',
+    'rhcp': 'Red Hot Chili Pepper',
+    'th': 'The Hand',
+    'wa': 'White Album'
+  };
+
+  /* Полное название станда, если запись — известная аббревиатура, иначе null */
+  function aliasFor(name) {
+    return STAND_ALIASES[String(name).trim().toLowerCase()] || null;
+  }
+
+  /* Заменяет «голые» аббревиатуры на полные названия:
+     {name:'STW', abbr:''} -> {name:'Shadow The World', abbr:'STW'} */
+  function applyAliases(stands) {
+    stands.forEach(s => {
+      if (s.none || s.abbr) return;
+      const full = aliasFor(s.name);
+      if (full) { s.abbr = s.name; s.name = full; }
+    });
+    return stands;
+  }
+
   /* ===== Разбор строк в группы аккаунтов ===== */
+  const isExcludedNick = s => /^apple$/i.test(String(s).trim()); // аккаунты, которые не показываем
+  const isHiddenNote = s => /lucky\s*arrow/i.test(String(s));    // заметку «Lucky Arrow: N» не показываем
+
   function parseRows(rows) {
     const accounts = [];
-    let cur = null, last = null;
+    let cur = null, last = null, skip = false;
     rows.forEach((r, idx) => {
       const a = r[0] || '', b = r[1] || '', c = r[2] || '';
-      if (!a && !b && !c) { cur = null; return; }          // пустая строка — конец группы
-      /* Первая строка — заголовок таблицы («Никнейм,Стенды» или только ник), пропускаем */
+      if (!a && !b && !c) { cur = null; skip = false; return; }   // пустая строка — конец группы
+      /* Первая строка — заголовок таблицы («Никнейм,Стенды/Станды» или только ник), пропускаем */
       if (idx === 0 && (!b ||
         /^(ник|никнейм|nick|nickname|аккаунт|account|игрок|player|юзер|user)$/i.test(a) ||
-        /^(стенд|стенды|stand|stands|скин|скины|skin|skins)$/i.test(b))) return;
+        /^(стенд|стенды|станд|станды|stand|stands|скин|скины|skin|skins)$/i.test(b))) return;
       if (a) {                                              // новый аккаунт
-        cur = { nick: a, note: c, stands: [] };
+        if (isExcludedNick(a)) { cur = null; skip = true; return; } // скрытый аккаунт и его строки
+        skip = false;
+        cur = { nick: a, note: isHiddenNote(c) ? '' : c, stands: [] };
         accounts.push(cur);
         last = cur;
         if (b) cur.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false }, splitName(b)));
       } else {
+        if (skip) return;                                   // строка скрытого аккаунта
         /* Строка без ника: станд текущего аккаунта; если группы нет (после пустой
            строки) — приписываем последнюю, чтобы данные не терялись молча */
         const t = cur || last;
         if (!t) return;
         if (b) t.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false }, splitName(b)));
-        if (c && !t.note) t.note = c;
+        if (c && !t.note && !isHiddenNote(c)) t.note = c;
       }
     });
+    applyAliases(accounts.flatMap(a => a.stands));
     return accounts;
   }
 
-  /* ===== Индекс: станд -> аккаунты (для вкладки «Стенды») ===== */
+  /* ===== Индекс: станд -> аккаунты (для вкладки «Станды») ===== */
   function buildStandIndex(accounts) {
     const map = new Map();
     accounts.forEach(acc => acc.stands.forEach(s => {
@@ -105,5 +158,5 @@ window.YBA = (function () {
     }
   }
 
-  return { SHEET_ID, loadData, parseCsv, parseRows, buildStandIndex, splitName };
+  return { SHEET_ID, loadData, parseCsv, parseRows, buildStandIndex, splitName, aliasFor, STAND_ALIASES };
 })();
