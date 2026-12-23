@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YBA Стенды — каталог аккаунтов</title>
+<meta name="description" content="Каталог стэндов и скинов с аккаунтов YBA (Your Bizarre Adventure)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%B9%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg class="logo-arrow" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M8 40 L34 14" stroke="url(#g1)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M34 14 L40 8 L38 18 L30 20 Z" fill="url(#g1)"/>
+        <path d="M8 40 L14 38 M8 40 L10 34" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="g1" x1="8" y1="40" x2="40" y2="8">
+            <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e6c15c"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <h1>YBA <span class="accent">Стенды</span></h1>
+        <p class="subtitle">Кто чем владеет — аккаунты, станды и скины</p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20 L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="search" type="search" placeholder="Поиск: аккаунт, станд, скин, аббревиатура…" autocomplete="off">
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" id="tab-accounts" role="tab" aria-selected="true">Аккаунты</button>
+      <button class="tab" id="tab-stands" role="tab" aria-selected="false">Стенды</button>
+    </nav>
+    <div class="refresh-wrap">
+      <button class="refresh" id="refresh" title="Обновить данные из таблицы">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Обновить</span>
+      </button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="main"></main>
+
+<footer class="footer">
+  <span>Данные из <a href="https://docs.google.com/spreadsheets/d/1gTA8LKV_sUz1gP-Ps04_oqbV5v8foUJc-C-q6D1uxvU/edit" target="_blank" rel="noopener">Google&nbsp;таблицы</a></span>
+  <span class="dot">•</span>
+  <span id="footer-updated"></span>
+</footer>
+
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" aria-label="Закрыть">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
