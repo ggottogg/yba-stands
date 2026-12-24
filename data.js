@@ -87,12 +87,35 @@ window.YBA = (function () {
   /* ===== Разбор строк в группы аккаунтов ===== */
   const isExcludedNick = s => /^apple$/i.test(String(s).trim()); // аккаунты, которые не показываем
   const isHiddenNote = s => /lucky\s*arrow/i.test(String(s));    // заметку «Lucky Arrow: N» не показываем
+  const JOURNAL_MARKER = 'JOURNAL_START';
 
   function parseRows(rows) {
     const accounts = [];
+    const journal = [];
     let cur = null, last = null, skip = false;
+    let inJournal = false;
     rows.forEach((r, idx) => {
       const a = r[0] || '', b = r[1] || '', c = r[2] || '';
+      /* Маркер журнала — начинаем парсить журнал */
+      if (String(a).trim() === JOURNAL_MARKER) {
+        inJournal = true;
+        return;
+      }
+      if (inJournal) {
+        /* Служебная строка-заголовок журнала — не запись */
+        if (/^журнал правок/i.test(a)) return;
+        /* Формат журнала: дата | действие | станд | маршрут | автор */
+        if (a || b || c) {
+          journal.push({
+            date: a,
+            action: b,
+            stand: c,
+            route: r[3] || '',
+            author: r[4] || ''
+          });
+        }
+        return;
+      }
       if (!a && !b && !c) { cur = null; skip = false; return; }   // пустая строка — конец группы
       /* Первая строка — заголовок таблицы («Никнейм,Стенды/Станды» или только ник), пропускаем */
       if (idx === 0 && (!b ||
@@ -104,19 +127,19 @@ window.YBA = (function () {
         cur = { nick: a, note: isHiddenNote(c) ? '' : c, stands: [] };
         accounts.push(cur);
         last = cur;
-        if (b) cur.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false }, splitName(b)));
+        if (b) cur.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false, raw: b }, splitName(b)));
       } else {
         if (skip) return;                                   // строка скрытого аккаунта
         /* Строка без ника: станд текущего аккаунта; если группы нет (после пустой
            строки) — приписываем последнюю, чтобы данные не терялись молча */
         const t = cur || last;
         if (!t) return;
-        if (b) t.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false }, splitName(b)));
+        if (b) t.stands.push(isNone(b) ? { none: true } : Object.assign({ none: false, raw: b }, splitName(b)));
         if (c && !t.note && !isHiddenNote(c)) t.note = c;
       }
     });
     applyAliases(accounts.flatMap(a => a.stands));
-    return accounts;
+    return { accounts, journal };
   }
 
   /* ===== Индекс: станд -> аккаунты (для вкладки «Станды») ===== */
@@ -146,7 +169,7 @@ window.YBA = (function () {
     const json = JSON.parse(m[0]);
     const rows = ((json.table || {}).rows || []).map(r =>
       (r.c || []).map(c => (c && c.v != null) ? String(c.v) : ''));
-    return parseRows(rows);
+    return parseRows(rows); // уже возвращает { accounts, journal }
   }
 
   async function loadData() {

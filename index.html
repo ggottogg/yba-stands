@@ -48,6 +48,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" id="tab-accounts" role="tab" aria-selected="true">Аккаунты</button>
       <button class="tab" id="tab-stands" role="tab" aria-selected="false">Станды</button>
+      <button class="tab" id="tab-journal" role="tab" aria-selected="false">Журнал</button>
     </nav>
     <div class="refresh-wrap">
       <button class="refresh" id="refresh" title="Обновить данные из таблицы">
@@ -56,8 +57,26 @@
         </svg>
         <span>Обновить</span>
       </button>
+      <button class="edit-toggle" id="edit-toggle" title="Режим правок">✏️ Правки</button>
+      <button class="refresh" id="btn-settings" title="Настройки">⚙️</button>
       <div class="status" id="status"></div>
     </div>
+  </div>
+</div>
+
+<div class="settings-panel hidden" id="settings-panel">
+  <div class="settings-inner">
+    <div class="settings-row">
+      <label for="script-url">URL Apps Script:</label>
+      <input type="url" id="script-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn-small" id="btn-test-url">Проверить</button>
+    </div>
+    <div class="settings-row">
+      <label for="author-name">Твой ник (для журнала):</label>
+      <input type="text" id="author-name" placeholder="Например: ggottogg">
+      <button class="btn-small" id="btn-save-settings">Сохранить</button>
+    </div>
+    <div class="settings-hint" id="settings-hint"></div>
   </div>
 </div>
 
@@ -73,6 +92,13 @@
   <div class="modal" role="dialog" aria-modal="true">
     <button class="modal-close" id="modal-close" aria-label="Закрыть">✕</button>
     <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="edit-modal-backdrop hidden" id="edit-modal">
+  <div class="edit-modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="edit-modal-close" aria-label="Закрыть">✕</button>
+    <div id="edit-modal-content"></div>
   </div>
 </div>
 
